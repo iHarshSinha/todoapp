@@ -1,0 +1,605 @@
+Started by user Harsh Sinha
+Obtained Jenkinsfile from git https://github.com/iHarshSinha/todoapp.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+using credential Github-JenkinCreds
+Cloning the remote Git repository
+Cloning repository https://github.com/iHarshSinha/todoapp.git
+ > git.exe init /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp # timeout=10
+Fetching upstream changes from https://github.com/iHarshSinha/todoapp.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.49.0.windows.1'
+using GIT_ASKPASS to set credentials 
+ > git.exe fetch --tags --force --progress -- https://github.com/iHarshSinha/todoapp.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe config remote.origin.url https://github.com/iHarshSinha/todoapp.git # timeout=10
+ > git.exe config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision c0077ba40ed15aa805c707e6c0fc3fc019c719fd (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f c0077ba40ed15aa805c707e6c0fc3fc019c719fd # timeout=10
+Commit message: "Changed"
+ > git.exe rev-list --no-walk e2391e6d6cabc36ac983903110746962305b113e # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %DOCKERHUB_CREDS% or %DOCKERHUB_CREDS_PSW% or %GITHUB_CREDS% or %GITHUB_CREDS_PSW%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] echo
+Pulling code from GitHub...
+[Pipeline] git
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+using credential Github-JenkinCreds
+ > git.exe rev-parse --resolve-git-dir /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/iHarshSinha/todoapp.git.git # timeout=10
+Fetching upstream changes from https://github.com/iHarshSinha/todoapp.git.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.49.0.windows.1'
+using GIT_ASKPASS to set credentials 
+ > git.exe fetch --tags --force --progress -- https://github.com/iHarshSinha/todoapp.git.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision c0077ba40ed15aa805c707e6c0fc3fc019c719fd (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f c0077ba40ed15aa805c707e6c0fc3fc019c719fd # timeout=10
+ > git.exe branch -a -v --no-abbrev # timeout=10
+ > git.exe checkout -b main c0077ba40ed15aa805c707e6c0fc3fc019c719fd # timeout=10
+Commit message: "Changed"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build - Install Dependencies)
+[Pipeline] echo
+Setting up Python virtual environment...
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>"/usr/local/bin/python3" -m venv venv 
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>venv/bin/python -m pip install --upgrade pip 
+Requirement already satisfied: pip in /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp/venv/lib/python3.13/site-packages (25.0.1)
+Collecting pip
+Using cached pip-25.3-py3-none-any.whl.metadata (4.7 kB)
+Using cached pip-25.3-py3-none-any.whl (1.8 MB)
+Installing collected packages: pip
+Attempting uninstall: pip
+Found existing installation: pip 25.0.1
+Uninstalling pip-25.0.1:
+Successfully uninstalled pip-25.0.1
+Successfully installed pip-25.3
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>venv/bin/python -m pip install -r requirements.txt 
+Collecting pytest>=7.4.0 (from -r requirements.txt (line 11))
+Using cached pytest...
+Installing collected packages: ...
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>venv/bin/python -m pip install pytest 
+Requirement already satisfied: pytest in /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp/venv/lib/python3.13/site-packages (9.0.1)
+Requirement already satisfied: colorama>=0.4 ...
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Run Tests)
+[Pipeline] echo
+Running Python tests...
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>venv/bin/python -m pytest tests/test_todo.py -v 
+============================= test session starts =============================
+platform darwin -- Python 3.13.3, pytest-9.0.1, pluggy-1.6.0 -- /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp
+collecting ... collected 14 items
+
+tests/test_todo.py::TestTodoList::test_add_empty_task PASSED             [  7%]
+tests/test_todo.py::TestTodoList::test_add_multiple_tasks PASSED         [ 14%]
+tests/test_todo.py::TestTodoList::test_add_task_success PASSED           [ 21%]
+tests/test_todo.py::TestTodoList::test_add_whitespace_task PASSED        [ 28%]
+tests/test_todo.py::TestTodoList::test_clear_all_tasks PASSED            [ 35%]
+tests/test_todo.py::TestTodoList::test_complete_nonexistent_task PASSED  [ 42%]
+tests/test_todo.py::TestTodoList::test_complete_task_success PASSED      [ 50%]
+tests/test_todo.py::TestTodoList::test_delete_nonexistent_task PASSED    [ 57%]
+tests/test_todo.py::TestTodoList::test_delete_task_reindexing PASSED     [ 64%]
+tests/test_todo.py::TestTodoList::test_delete_task_success PASSED        [ 71%]
+tests/test_todo.py::TestTodoList::test_list_tasks_empty PASSED           [ 78%]
+tests/test_todo.py::TestTodoList::test_list_tasks_with_items PASSED      [ 85%]
+tests/test_todo.py::TestTodoList::test_persistence PASSED                [ 92%]
+tests/test_todo.py::TestTodoList::test_task_properties PASSED            [100%]
+
+============================= 14 passed in 0.06s ==============================
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Docker Image)
+[Pipeline] echo
+Building Docker image...
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker build -t dockerHarshSinha/todo-app:9 . 
+#0 building with "default" instance using docker driver
+#1 ...
+#11 DONE 0.4s
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker build -t dockerHarshSinha/todo-app:latest . 
+#0 building with "default" instance using docker driver
+#1 ...
+#10 DONE 0.1s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push to Docker Hub)
+[Pipeline] echo
+Pushing Docker image...
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker login -u dockerHarshSinha -p **** 
+WARNING! Using --password via the CLI is insecure. Use --password-stdin.
+Login Succeeded
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker push dockerHarshSinha/todo-app:9 
+The push refers to repository [docker.io/dockerHarshSinha/todo-app]
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+fa1734df20ad: Waiting
+fc7443084902: Waiting
+ea56f685404a: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3a48aeab31a7: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+3d5ce66996f4: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Pushed
+3a48aeab31a7: Pushed
+fa1734df20ad: Pushed
+2d7e01c317be: Pushed
+01c0eec1b46c: Pushed
+3d5ce66996f4: Pushed
+b3ec39b36ae8: Pushed
+fc7443084902: Pushed
+38513bd72563: Pushed
+9: digest: sha256:7f5053881c39f85a16425480e767662605ca1a311179bbf43ba0dbbe72dd2adc size: 856
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker push dockerHarshSinha/todo-app:latest
+The push refers to repository [docker.io/dockerHarshSinha/todo-app]
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+fc7443084902: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+fc7443084902: Layer already exists
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+38513bd72563: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+b3ec39b36ae8: Layer already exists
+38513bd72563: Waiting
+01c0eec1b46c: Waiting
+ea56f685404a: Waiting
+3a48aeab31a7: Waiting
+3ddda2a7a726: Waiting
+3d5ce66996f4: Waiting
+2d7e01c317be: Waiting
+38513bd72563: Layer already exists
+01c0eec1b46c: Layer already exists
+ea56f685404a: Layer already exists
+3a48aeab31a7: Layer already exists
+3ddda2a7a726: Waiting
+3d5ce66996f4: Layer already exists
+2d7e01c317be: Layer already exists
+3ddda2a7a726: Pushed
+latest: digest: sha256:5e31683f8a59aad7808c9c7fc9e84c8c6545a526c54b89ef683a13690307083a size: 856
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker logout 
+Removing login credentials for https://index.docker.io/v1/
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify Docker Image)
+[Pipeline] bat
+
+/opt/homebrew/var/jenkins/workspace/CI-CD-CLIApp>docker images | grep todo-app 
+dockerHarshSinha/todo-app    9         7f5053881c39   About a minute ago   183MB
+dockerHarshSinha/todo-app    latest    5e31683f8a59   About a minute ago   183MB
+dockeraisrh12/todo-app       8         0c26eaf1ed92   5 minutes ago        183MB
+dockeraisrh12/todo-app       latest    4163f8e91265   5 minutes ago        183MB
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] cleanWs
+[WS-CLEANUP] Deleting project workspace...
+[WS-CLEANUP] Deferred wipeout is used...
+[WS-CLEANUP] done
+[Pipeline] echo
+✓ Pipeline completed successfully!
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
